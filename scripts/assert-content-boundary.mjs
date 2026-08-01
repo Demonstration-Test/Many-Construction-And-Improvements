@@ -4,6 +4,7 @@ import path from "node:path";
 const roots = [path.resolve("src"), path.resolve(process.env.DIST_DIR ?? "dist")];
 const textualExtensions = new Set([".html", ".js", ".jsx", ".ts", ".tsx", ".css", ".json", ".txt", ".xml"]);
 const denylist = [
+  /owner-review/i,
   /mailto:/i,
   /<form\b/i,
   /free estimate/i,
@@ -45,4 +46,3 @@ for (const root of roots) {
 }
 
 console.log("Public-content boundary verified across source and built textual artifacts.");
-
