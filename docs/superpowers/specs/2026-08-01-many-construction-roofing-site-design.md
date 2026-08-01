@@ -104,8 +104,8 @@ The first release contains six public routes.
 
 ### Reviews (`/reviews`)
 
-- Selected excerpts from the user-supplied Google review corpus
-- Reviewer names and supplied relative dates
+- Selected excerpts from the repository source record at `docs/content-sources/google-reviews-2026-08-01.md`
+- Reviewer names; captured relative date labels remain provenance only and are not rendered because they become stale
 - Exact meaning preserved; excerpts may remove repetition but may not intensify claims
 - No aggregate sub-ratings, invented review categories, or claims that every reviewer used a roofing service
 
@@ -173,6 +173,8 @@ The first version must use actual images from the company's linked Facebook page
 
 Automated access to the page was blocked during discovery. Media acquisition may use a browser-assisted pass or owner-supplied local downloads, but final visual sign-off is blocked until the selected Facebook images are present locally and verified in the rendered site.
 
+Media acquisition and manifest population are the first implementation gate. Layout implementation may begin only after enough approved Facebook images exist to cover the hero, work reel, and required responsive crops; this prevents the final design from being shaped around unavailable or misclassified media.
+
 Maintain a media manifest with one entry per image:
 
 - Stable media ID
@@ -195,18 +197,32 @@ Missing media must fail gracefully. The layout may substitute a branded non-phot
 
 Use React, TypeScript, and Vite as a static, deployment-friendly application.
 
+Use a static-generation step that emits fully rendered HTML for every public route. The build output must contain:
+
+- `dist/index.html`
+- `dist/roofing/index.html`
+- `dist/improvements/index.html`
+- `dist/work/index.html`
+- `dist/reviews/index.html`
+- `dist/contact/index.html`
+- `dist/404.html`
+
+Each generated route document must contain its route-specific heading, core content, navigation, and call link before client hydration. Known direct routes therefore work on a static host that serves directory indexes without relying on a rewrite rule or JavaScript. `dist/404.html` provides the branded unknown-route state with navigation and a phone link even when JavaScript is unavailable.
+
+All asset, navigation, canonical, and structured-data URLs flow through a single configurable public-base-path helper. Verification must cover both root hosting and a non-root base-path build. A future host may add a catch-all rewrite for client-side navigation, but the first release cannot depend on one for its six known routes.
+
 ### Source boundaries
 
 - `src/data/public-business.ts`: approved public facts only
 - `src/data/public-services.ts`: public service categories and copy
-- `src/data/public-reviews.ts`: selected review records and source metadata
+- `src/data/public-reviews.ts`: selected review records derived from `docs/content-sources/google-reviews-2026-08-01.md`, including snapshot provenance
 - `src/data/media-manifest.ts`: governed Facebook-image records
 - `owner-review/`: excluded candidate facts and follow-up questions; never imported by public source code
 - `src/components/`: focused, reusable presentation and interaction units
 - `src/pages/`: route compositions
 - `src/styles/`: tokens, global layout, typography, and motion rules
 
-Public code must not import from `owner-review/`. A build-time content-boundary test should fail if excluded emergency, tarping, financing, insurance, warranty, or placeholder language appears in the production bundle.
+Public code must not import from `owner-review/`. Generate a content denylist from every explicit exclusion in this specification. A build-time content-boundary test scans public source plus built HTML, JavaScript, JSON, metadata, and structured-data artifacts and fails if excluded emergency, tarping, financing, insurance, warranty, bracketed-placeholder, or other candidate language leaks into the release.
 
 ### Core component families
 
@@ -232,6 +248,7 @@ Approved structured data feeds route compositions and reusable components. Route
 - Navigation supports keyboard use, visible focus, escape-to-close on mobile, and focus return
 - Work and review rails expose buttons with accessible names and do not trap horizontal scrolling
 - Invalid route visits render the branded not-found experience
+- Known route documents contain route content and the phone action before hydration; `404.html` contains the core not-found content before hydration
 - Missing images render the designed fallback or collapse their slot
 - Animation-library failure leaves content visible in its final position
 - Font failure uses defined fallbacks without clipped headings
@@ -267,8 +284,10 @@ Approved structured data feeds route compositions and reusable components. Route
 - TypeScript checking
 - Linting
 - Production build
+- Static-output assertion for all six route HTML files and `404.html`
+- Pre-hydration HTML assertions for route headings, navigation, and `tel:+19733927680`
 - Route render smoke tests
-- Public content-boundary test for excluded claims and bracketed placeholders
+- Public content-boundary test across public source and every textual production artifact
 - Tests for canonical hours, phone link, and all six routes
 - Component tests for mobile navigation, review controls, work-reel controls, and missing-image fallback
 - Internal-link crawl against the production build
@@ -295,15 +314,16 @@ Browser verification should cover Chromium first and include at least one Safari
 The first version is accepted when:
 
 1. All six routes and the not-found state render directly from a production build.
-2. Every conversion action is a functioning call link to the approved phone number.
-3. No form, email, SMS, scheduling, fake confirmation, or unsupported operational promise appears.
-4. Emergency, tarping, financing, insurance, warranty, license, and other excluded claims are absent from public source and built output.
-5. The confirmed name, location wording, service area, hours, rating, and review count are consistent everywhere.
-6. Actual company Facebook images are present, visually polished, and governed by the media manifest.
-7. Unknown project context is not invented in captions, alt text, metadata, or surrounding copy.
-8. Desktop and mobile compositions match the approved Stormline Cinema direction.
-9. Keyboard, reduced-motion, zoom, overflow, direct-route, console, link, and image-settling checks pass.
-10. A production build completes without errors.
+2. Every route's generated HTML contains route-specific content, navigation, and the phone action before client hydration.
+3. Every conversion action is a functioning call link to the approved phone number.
+4. No form, email, SMS, scheduling, fake confirmation, or unsupported operational promise appears.
+5. Emergency, tarping, financing, insurance, warranty, license, and other excluded claims are absent from public source and built output.
+6. The confirmed name, location wording, service area, hours, rating, and review count are consistent everywhere.
+7. Actual company Facebook images are present, visually polished, and governed by the media manifest.
+8. Unknown project context is not invented in captions, alt text, metadata, or surrounding copy.
+9. Desktop and mobile compositions match the approved Stormline Cinema direction.
+10. Keyboard, reduced-motion, zoom, overflow, direct-route, console, link, and image-settling checks pass.
+11. A production build completes without errors.
 
 Deployment is not included until the user selects or authorizes a hosting destination and a real production domain/base URL is known.
 
