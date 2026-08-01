@@ -71,7 +71,9 @@ This record preserves the selected review inputs used by the first release. Rela
 ## Publication rules
 
 - Public data records must cite this source record in a code comment or provenance field.
+- Normalize source-encoding artifacts and quotation punctuation before publication without changing wording or meaning.
 - Do not render the captured relative date labels as if they remain current.
+- Do not select lines about urgent work, Sunday callbacks, next-day starts, or rapid scheduling for public excerpts; in isolation they could imply emergency, after-hours, or same-day availability.
 - Customer statements about urgency, response time, price, materials, or outcomes remain attributed review quotations; do not convert them into company promises.
 - The aggregate 5.0/27 value is a user-approved snapshot, not a live Google API value. Label it as Google review feedback without implying live synchronization.
 - Do not pair a reviewer with a Facebook project image unless that relationship is independently confirmed.
